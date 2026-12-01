@@ -164,6 +164,8 @@ class PayrollController extends Controller
             }
         });
 
+        \App\Services\AttendanceRecapMatcher::consume((int) $unitId, array_keys($validated['attendance']));
+
         return redirect()->route('payrolls.index', [
             'month' => $validated['month'],
             'year' => $validated['year'],

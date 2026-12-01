@@ -99,6 +99,8 @@ class ExtracurricularPayrollController extends Controller
             ]);
         }
 
+        \App\Services\AttendanceRecapMatcher::consume((int) $unitId, ekskul: true);
+
         return redirect()->route('extracurricular-payrolls.index', [
             'month' => $validated['month'],
             'year' => $validated['year']

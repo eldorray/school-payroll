@@ -30,6 +30,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('teachers/{teacher}/toggle-tahfidz', [TeacherController::class, 'toggleTahfidz'])->name('teachers.toggle-tahfidz');
     Route::resource('teachers', TeacherController::class);
 
+    // Upload rekap absensi (foto/PDF) -> isian awal form gaji. Throttle: tiap upload memanggil API berbayar.
+    Route::post('attendance-recap', [\App\Http\Controllers\AttendanceRecapController::class, 'store'])
+        ->middleware('throttle:10,1')->name('attendance-recap.store');
+
     // Payrolls - Custom routes BEFORE resource to avoid conflicts
     Route::get('payrolls/report', [PayrollController::class, 'report'])->name('payrolls.report');
     Route::get('payrolls/print-all', [PayrollController::class, 'printAll'])->name('payrolls.print_all');

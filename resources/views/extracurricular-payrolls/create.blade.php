@@ -3,6 +3,7 @@
 @section('title', 'Input Gaji Ekskul')
 
 @section('content')
+    @php $recap = session('attendance_recap.' . session('unit_id')) ?? []; @endphp
     <div class="mb-6">
         <h1 class="text-2xl font-bold text-[hsl(var(--foreground))]">Input Penggajian Ekskul</h1>
         <p class="text-sm text-[hsl(var(--muted-foreground))] mt-1">Tambahkan data honor pembina ekstrakurikuler</p>
@@ -19,6 +20,8 @@
             <h3 class="font-semibold text-[hsl(var(--foreground))]">Tahun Ajaran: <span class="text-[hsl(var(--primary))]">{{ $activeYear->name }}</span></h3>
         </div>
 
+        @include('payrolls._recap-upload')
+
         <form action="{{ route('extracurricular-payrolls.store') }}" method="POST" x-data="ekskul()">
             @csrf
             
@@ -30,13 +33,13 @@
                             $months = [1 => 'Januari', 2 => 'Februari', 3 => 'Maret', 4 => 'April', 5 => 'Mei', 6 => 'Juni', 7 => 'Juli', 8 => 'Agustus', 9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'];
                         @endphp
                         @foreach($months as $num => $name)
-                            <option value="{{ $num }}" {{ $num == $currentMonth ? 'selected' : '' }}>{{ $name }}</option>
+                            <option value="{{ $num }}" {{ $num == ($recap['month'] ?? $currentMonth) ? 'selected' : '' }}>{{ $name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="space-y-2">
                     <label class="text-sm font-medium text-[hsl(var(--foreground))]">Tahun</label>
-                    <input type="number" name="year" value="{{ $currentYear }}" class="input w-24">
+                    <input type="number" name="year" value="{{ $recap['year'] ?? $currentYear }}" class="input w-24">
                 </div>
             </div>
 
@@ -56,7 +59,7 @@
                     <div class="flex flex-wrap items-end gap-3 p-4 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))]">
                         <div class="flex-1 min-w-[200px] space-y-2">
                             <label class="text-sm font-medium text-[hsl(var(--foreground))]">Guru</label>
-                            <select :name="'entries[' + index + '][teacher_id]'" class="input" required>
+                            <select :name="'entries[' + index + '][teacher_id]'" x-model="entry.teacher_id" class="input" required>
                                 <option value="">Pilih Guru</option>
                                 @foreach($teachers as $teacher)
                                     <option value="{{ $teacher->id }}">{{ $teacher->name }}</option>
@@ -65,7 +68,7 @@
                         </div>
                         <div class="flex-1 min-w-[200px] space-y-2">
                             <label class="text-sm font-medium text-[hsl(var(--foreground))]">Ekskul</label>
-                            <select :name="'entries[' + index + '][extracurricular_id]'" class="input" required @change="updateRate($event, index)">
+                            <select :name="'entries[' + index + '][extracurricular_id]'" x-model="entry.extracurricular_id" class="input" required @change="updateRate($event, index)">
                                 <option value="">Pilih Ekskul</option>
                                 @foreach($extracurriculars as $ekskul)
                                     <option value="{{ $ekskul->id }}" data-rate="{{ $ekskul->rate }}">{{ $ekskul->name }} (Rp {{ number_format($ekskul->rate, 0, ',', '.') }})</option>
@@ -106,9 +109,10 @@
     <script>
         function ekskul() {
             return {
-                entries: [{ rate: 0, volume: 0 }],
+                entries: @js(($recap['ekskul'] ?? []) ?: [['teacher_id' => '', 'extracurricular_id' => '', 'rate' => 0, 'volume' => 0]])
+                    .map(e => ({ ...e, teacher_id: e.teacher_id ?? '' })),
                 addEntry() {
-                    this.entries.push({ rate: 0, volume: 0 });
+                    this.entries.push({ teacher_id: '', extracurricular_id: '', rate: 0, volume: 0 });
                 },
                 async removeEntry(index) {
                     if (!await window.confirmDeletion('Hapus baris pembayaran ekskul ini dari form?')) return;

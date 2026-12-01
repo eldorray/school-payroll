@@ -3,6 +3,7 @@
 @section('title', 'Proses Gaji Tahfidz')
 
 @section('content')
+    @php $recap = session('attendance_recap.' . session('unit_id')) ?? []; @endphp
     <div class="mb-6">
         <h1 class="text-2xl font-bold text-[hsl(var(--foreground))]">Proses Penggajian Tahfidz</h1>
         <p class="text-sm text-[hsl(var(--muted-foreground))] mt-1">Hitung dan simpan gaji bulanan guru tahfidz</p>
@@ -25,7 +26,9 @@
                         href="{{ route('teachers.index') }}" class="underline">Daftar Guru</a>.</p>
             </x-ui.alert>
         @else
-            <form x-data="{ dirty: false }" @input="dirty = true" action="{{ route('tahfidz-payrolls.store') }}" method="POST">
+            @include('payrolls._recap-upload')
+
+        <form x-data="{ dirty: @js((bool) $recap) }" @input="dirty = true" action="{{ route('tahfidz-payrolls.store') }}" method="POST">
                 @csrf
             <div x-cloak x-show="dirty" role="status" class="mb-4"><span class="badge badge-warning">Perubahan belum disimpan</span></div>
 
@@ -51,14 +54,14 @@
                                 ];
                             @endphp
                             @foreach ($months as $num => $name)
-                                <option value="{{ $num }}" {{ $num == $currentMonth ? 'selected' : '' }}>
+                                <option value="{{ $num }}" {{ $num == ($recap['month'] ?? $currentMonth) ? 'selected' : '' }}>
                                     {{ $name }}</option>
                             @endforeach
                         </select>
                     </div>
                     <div class="space-y-2">
                         <label class="text-sm font-medium text-[hsl(var(--foreground))]">Tahun</label>
-                        <input type="number" name="year" value="{{ $currentYear }}" class="input w-24">
+                        <input type="number" name="year" value="{{ $recap['year'] ?? $currentYear }}" class="input w-24">
                     </div>
                     <div class="space-y-2 flex-1 min-w-[200px]">
                         <label class="text-sm font-medium text-[hsl(var(--foreground))]">Nama Batch <span
@@ -109,6 +112,7 @@
                                     </td>
                                     <td class="text-center">
                                         <input type="number" name="attendance[{{ $teacher->id }}][days]"
+                                        value="{{ $recap['teachers'][$teacher->id]['days'] ?? '' }}"
                                             class="input w-16 text-center" min="0" placeholder="0" aria-label="{{ $teacher->name }} — Kehadiran (hari)">
                                     </td>
                                     <td class="text-center">
@@ -123,6 +127,7 @@
                                     <td class="text-center">
                                         <input type="number"
                                             name="attendance[{{ $teacher->id }}][deductions][late_deduction]"
+                                        value="{{ ($recap['teachers'][$teacher->id]['late'] ?? 0) ?: '' }}"
                                             class="input w-20 text-right text-[hsl(var(--destructive))]" min="0"
                                             placeholder="0" title="Nominal potongan keterlambatan (Rp)" aria-label="{{ $teacher->name }} — Potongan terlambat (Rp)">
                                     </td>
