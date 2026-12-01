@@ -57,6 +57,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/unit-settings', [\App\Http\Controllers\UnitController::class, 'edit'])->name('units.edit');
     Route::patch('/unit-settings', [\App\Http\Controllers\UnitController::class, 'update'])->name('units.update');
 
+    // Pengaturan AI (provider, model, API key pembaca rekap absensi)
+    Route::get('/ai-settings', [\App\Http\Controllers\AiSettingController::class, 'edit'])->name('ai-settings.edit');
+    Route::patch('/ai-settings', [\App\Http\Controllers\AiSettingController::class, 'update'])->name('ai-settings.update');
+
     // Extracurriculars (Master Data)
     Route::resource('extracurriculars', \App\Http\Controllers\ExtracurricularController::class);
 
